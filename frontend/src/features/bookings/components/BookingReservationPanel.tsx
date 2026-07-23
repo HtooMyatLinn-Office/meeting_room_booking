@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useAuth } from '@/features/auth/context/AuthContext';
 import { useBookingSlotSelection } from '../hooks/useBookingSlotSelection';
 import { TimeSlotList } from './TimeSlotList';
 import { BookingSummaryCard } from './BookingSummaryCard';
@@ -12,6 +13,7 @@ interface BookingReservationPanelProps {
 }
 
 export function BookingReservationPanel({ bookings, onSubmit }: BookingReservationPanelProps) {
+  const { user } = useAuth();
   const {
     dateKey,
     changeDate,
@@ -22,7 +24,8 @@ export function BookingReservationPanel({ bookings, onSubmit }: BookingReservati
     canConfirm,
     clearSelection,
     selectSlot,
-  } = useBookingSlotSelection(bookings);
+    hasDurationLimit,
+  } = useBookingSlotSelection(bookings, user?.role ?? 'user');
 
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -43,6 +46,10 @@ export function BookingReservationPanel({ bookings, onSubmit }: BookingReservati
     }
   }
 
+  const endTimeHint = hasDurationLimit
+    ? 'Select an end time. Bookings over 3 hours will be flagged before you confirm.'
+    : 'Select an end time (green slots). No duration limit for admin.';
+
   return (
     <section className="reservation-panel">
       <div className="reservation-panel__toolbar">
@@ -57,7 +64,7 @@ export function BookingReservationPanel({ bookings, onSubmit }: BookingReservati
         </label>
         <p className="reservation-hint">
           {phase === 'choosing-end'
-            ? 'Select an end time (green slots only). Max 3 hours.'
+            ? endTimeHint
             : 'Select a start time, then a valid end time.'}
         </p>
         <button
@@ -75,8 +82,8 @@ export function BookingReservationPanel({ bookings, onSubmit }: BookingReservati
           <div className="slot-legend">
             <span className="legend legend--available">Available</span>
             <span className="legend legend--selected">Selected</span>
-            <span className="legend legend--booked">Booked</span>
-            <span className="legend legend--conflict">Conflict</span>
+            <span className="legend legend--booked">Booked / Unavailable</span>
+            <span className="legend legend--error">Validation error</span>
           </div>
           <TimeSlotList slots={slots} onSelect={selectSlot} />
         </div>
@@ -90,6 +97,7 @@ export function BookingReservationPanel({ bookings, onSubmit }: BookingReservati
               durationLabel={summary.durationLabel}
               status={summary.status}
               ready={canConfirm}
+              invalid={summary.hasError}
             />
           ) : (
             <article className="booking-summary booking-summary--empty">

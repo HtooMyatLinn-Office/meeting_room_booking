@@ -1,14 +1,17 @@
 import { useCallback, useMemo, useState } from 'react';
 import {
   buildDaySlots,
+  getConsecutiveEndTimes,
   getSlotVisualStatus,
-  getValidEndTimes,
+  isSlotBooked,
+  isValidEndSlot,
   validateBookingRange,
   type DaySlot,
   type SlotVisualStatus,
 } from '../utils/bookingSlots';
+import { getMaxBookingDurationMs } from '@/shared/booking/bookingRules';
 import { toApiIsoUtc, toLocalDateKey } from '@/shared/utils';
-import type { Booking } from '@/shared/types';
+import type { Booking, UserRole } from '@/shared/types';
 
 export interface SlotViewModel extends DaySlot {
   status: SlotVisualStatus;
@@ -21,22 +24,30 @@ function statusLabel(status: SlotVisualStatus): string {
       return 'Booked';
     case 'selected':
       return 'Selected';
-    case 'conflict':
-      return 'Conflict';
-    case 'disabled':
-      return '—';
+    case 'error':
+      return 'Invalid';
+    case 'unavailable':
+      return 'Unavailable';
     default:
       return 'Available';
   }
 }
 
-export function useBookingSlotSelection(bookings: readonly Booking[]) {
+export function useBookingSlotSelection(bookings: readonly Booking[], role: UserRole) {
+  const maxDurationMs = useMemo(() => getMaxBookingDurationMs(role), [role]);
   const [dateKey, setDateKey] = useState(() => toLocalDateKey());
-  const [phase, setPhase] = useState<'idle' | 'choosing-end'>('idle');
   const [selectionStart, setSelectionStart] = useState<Date | null>(null);
   const [selectionEnd, setSelectionEnd] = useState<Date | null>(null);
 
   const daySlots = useMemo(() => buildDaySlots(dateKey), [dateKey]);
+
+  const validationMessage = useMemo(
+    () => validateBookingRange(selectionStart, selectionEnd, bookings, maxDurationMs),
+    [selectionStart, selectionEnd, bookings, maxDurationMs],
+  );
+
+  const selectionError =
+    selectionStart && selectionEnd ? validationMessage : null;
 
   const slots: SlotViewModel[] = useMemo(
     () =>
@@ -46,20 +57,16 @@ export function useBookingSlotSelection(bookings: readonly Booking[]) {
           bookings,
           selectionStart,
           selectionEnd,
-          phase,
+          selectionError,
         });
         return { ...slot, status, statusLabel: statusLabel(status) };
       }),
-    [daySlots, bookings, selectionStart, selectionEnd, phase],
+    [daySlots, bookings, selectionStart, selectionEnd, selectionError],
   );
 
-  const validationMessage = useMemo(
-    () => validateBookingRange(selectionStart, selectionEnd, bookings),
-    [selectionStart, selectionEnd, bookings],
-  );
+  const phase = selectionStart && !selectionEnd ? 'choosing-end' : 'idle';
 
   const clearSelection = useCallback(() => {
-    setPhase('idle');
     setSelectionStart(null);
     setSelectionEnd(null);
   }, []);
@@ -74,65 +81,29 @@ export function useBookingSlotSelection(bookings: readonly Booking[]) {
 
   const selectSlot = useCallback(
     (slot: DaySlot) => {
-      const booked = getSlotVisualStatus({
-        slot,
-        bookings,
-        selectionStart: null,
-        selectionEnd: null,
-        phase: 'idle',
-      });
-      // Recompute with current phase for interaction rules
-      const visual = getSlotVisualStatus({
-        slot,
-        bookings,
-        selectionStart,
-        selectionEnd,
-        phase,
-      });
-
-      if (visual === 'booked') {
+      if (isSlotBooked(slot, bookings)) {
         return;
       }
 
-      if (phase === 'idle') {
-        if (booked === 'booked' || isStartBlocked(slot, bookings)) {
-          return;
-        }
-        setSelectionStart(slot.start);
-        setSelectionEnd(null);
-        setPhase('choosing-end');
-        return;
-      }
-
-      // choosing-end
-      if (!selectionStart) {
-        setSelectionStart(slot.start);
-        setSelectionEnd(null);
-        return;
-      }
-
-      // Clicking start again clears
-      if (slot.start.getTime() === selectionStart.getTime()) {
+      if (selectionStart && slot.start.getTime() === selectionStart.getTime()) {
         clearSelection();
         return;
       }
 
-      const validEnds = getValidEndTimes(selectionStart, bookings);
-      const match = validEnds.find((end) => end.getTime() === slot.end.getTime());
-      if (match) {
-        setSelectionEnd(match);
-        setPhase('idle');
-        return;
+      if (selectionStart && isValidEndSlot(slot, selectionStart, bookings)) {
+        const match = getConsecutiveEndTimes(selectionStart, bookings).find(
+          (end) => end.getTime() === slot.end.getTime(),
+        );
+        if (match) {
+          setSelectionEnd(match);
+          return;
+        }
       }
 
-      // Allow restarting from a new available start
-      if (!isStartBlocked(slot, bookings)) {
-        setSelectionStart(slot.start);
-        setSelectionEnd(null);
-        setPhase('choosing-end');
-      }
+      setSelectionStart(slot.start);
+      setSelectionEnd(null);
     },
-    [bookings, phase, selectionStart, selectionEnd, clearSelection],
+    [bookings, selectionStart, clearSelection],
   );
 
   const canConfirm =
@@ -165,6 +136,7 @@ export function useBookingSlotSelection(bookings: readonly Booking[]) {
         : 'Selecting end time',
       startIso: toApiIsoUtc(selectionStart),
       endIso: selectionEnd ? toApiIsoUtc(selectionEnd) : null,
+      hasError: Boolean(selectionEnd && validationMessage),
     };
   }, [selectionStart, selectionEnd, validationMessage]);
 
@@ -180,17 +152,8 @@ export function useBookingSlotSelection(bookings: readonly Booking[]) {
     canConfirm,
     clearSelection,
     selectSlot,
+    hasDurationLimit: maxDurationMs !== null,
   };
-}
-
-function isStartBlocked(slot: DaySlot, bookings: readonly Booking[]): boolean {
-  return getSlotVisualStatus({
-    slot,
-    bookings,
-    selectionStart: null,
-    selectionEnd: null,
-    phase: 'idle',
-  }) === 'booked';
 }
 
 function formatDurationMs(ms: number): string {

@@ -16,10 +16,10 @@ Bookings are treated as **half-open intervals** in UTC:
 
 ```
 startTime < endTime
-duration ≤ 3 hours
+duration ≤ 3 hours (user and owner only; admin has no limit)
 ```
 
-Enforced in Zod validation (`bookings.validation.ts`), Mongoose schema, and `bookingOverlapService.assertValidInterval`. The UI mirrors the same half-open overlap rules and max duration for immediate feedback.
+Interval checks run in `bookingOverlapService.assertValidInterval`. Role-based duration limits run in `shared/booking/bookingRules.assertValidBookingDuration` (called from `bookings.service`). Zod validates request shape and `startTime < endTime`. The UI mirrors the same overlap rules and role-based duration limits for immediate feedback.
 
 ## Overlap predicate
 

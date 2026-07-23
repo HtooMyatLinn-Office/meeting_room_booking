@@ -1,6 +1,12 @@
-import { MAX_BOOKING_DURATION_MS, BOOKING_SLOT_MINUTES, addMinutes, parseLocalDateKey } from '@/shared/utils';
+import { MAX_BOOKING_DURATION_MESSAGE } from '@/shared/booking/bookingRules';
+import { BOOKING_SLOT_MINUTES, addMinutes, parseLocalDateKey } from '@/shared/utils';
 
-export type SlotVisualStatus = 'available' | 'selected' | 'booked' | 'conflict' | 'disabled';
+export type SlotVisualStatus =
+  | 'available'
+  | 'selected'
+  | 'booked'
+  | 'unavailable'
+  | 'error';
 
 export interface DaySlot {
   /** Inclusive start of this 30-minute slot (local Date). */
@@ -63,20 +69,27 @@ export function buildDaySlots(dateKey: string): DaySlot[] {
   return slots;
 }
 
+function endOfLocalDay(start: Date): number {
+  const dayStart = new Date(start);
+  dayStart.setHours(0, 0, 0, 0);
+  return dayStart.getTime() + 24 * 60 * 60 * 1000;
+}
+
 /**
- * Valid exclusive end times after choosing a start.
- * Must be consecutive free 30-min steps, ≤ max duration, no booking overlap.
+ * Consecutive exclusive end times after a start — stops at first overlap or end of day.
+ * Does not apply role-based duration limits (validated after selection).
  */
-export function getValidEndTimes(
+export function getConsecutiveEndTimes(
   start: Date,
   bookings: readonly BookingInterval[],
 ): Date[] {
   const startMs = start.getTime();
+  const dayEndMs = endOfLocalDay(start);
   const ends: Date[] = [];
 
   for (
     let endMs = startMs + BOOKING_SLOT_MINUTES * 60_000;
-    endMs - startMs <= MAX_BOOKING_DURATION_MS;
+    endMs <= dayEndMs;
     endMs += BOOKING_SLOT_MINUTES * 60_000
   ) {
     if (rangeOverlapsAnyBooking(startMs, endMs, bookings)) {
@@ -92,6 +105,7 @@ export function validateBookingRange(
   start: Date | null,
   end: Date | null,
   bookings: readonly BookingInterval[],
+  maxDurationMs: number | null,
 ): string | null {
   if (!start && !end) {
     return null;
@@ -110,8 +124,8 @@ export function validateBookingRange(
     return 'End time must be after start time.';
   }
 
-  if (endMs - startMs > MAX_BOOKING_DURATION_MS) {
-    return 'Maximum booking duration is 3 hours.';
+  if (maxDurationMs !== null && endMs - startMs > maxDurationMs) {
+    return MAX_BOOKING_DURATION_MESSAGE;
   }
 
   if ((endMs - startMs) % (BOOKING_SLOT_MINUTES * 60_000) !== 0) {
@@ -125,14 +139,27 @@ export function validateBookingRange(
   return null;
 }
 
+function isInSelectedRange(
+  slot: DaySlot,
+  selectionStart: Date,
+  selectionEnd: Date,
+): boolean {
+  const slotStart = slot.start.getTime();
+  const slotEnd = slot.end.getTime();
+  const selStart = selectionStart.getTime();
+  const selEnd = selectionEnd.getTime();
+  return slotStart >= selStart && slotEnd <= selEnd;
+}
+
 export function getSlotVisualStatus(options: {
   slot: DaySlot;
   bookings: readonly BookingInterval[];
   selectionStart: Date | null;
   selectionEnd: Date | null;
-  phase: 'idle' | 'choosing-end';
+  /** Set when start + end are chosen and the range fails validation. */
+  selectionError: string | null;
 }): SlotVisualStatus {
-  const { slot, bookings, selectionStart, selectionEnd, phase } = options;
+  const { slot, bookings, selectionStart, selectionEnd, selectionError } = options;
   const slotStart = slot.start.getTime();
   const slotEnd = slot.end.getTime();
 
@@ -140,31 +167,48 @@ export function getSlotVisualStatus(options: {
     return 'booked';
   }
 
-  if (selectionStart && selectionEnd) {
-    const selStart = selectionStart.getTime();
-    const selEnd = selectionEnd.getTime();
-    if (slotStart >= selStart && slotEnd <= selEnd) {
-      return 'selected';
-    }
+  if (selectionStart && selectionEnd && isInSelectedRange(slot, selectionStart, selectionEnd)) {
+    return selectionError ? 'error' : 'selected';
   }
 
-  if (phase === 'choosing-end' && selectionStart && !selectionEnd) {
+  if (selectionStart && !selectionEnd) {
     const startMs = selectionStart.getTime();
     if (slotStart === startMs) {
       return 'selected';
     }
 
-    const validEnds = getValidEndTimes(selectionStart, bookings).map((d) => d.getTime());
+    const validEnds = getConsecutiveEndTimes(selectionStart, bookings).map((d) => d.getTime());
     if (validEnds.includes(slotEnd)) {
       return 'available';
     }
 
     if (slotStart > startMs) {
-      return 'conflict';
+      return 'unavailable';
     }
 
-    return 'disabled';
+    return 'unavailable';
+  }
+
+  if (selectionStart && selectionEnd && selectionError) {
+    const startMs = selectionStart.getTime();
+    const validEnds = getConsecutiveEndTimes(selectionStart, bookings).map((d) => d.getTime());
+    if (validEnds.includes(slotEnd)) {
+      return 'available';
+    }
+    if (slotStart > startMs) {
+      return 'unavailable';
+    }
   }
 
   return 'available';
+}
+
+export function isValidEndSlot(
+  slot: DaySlot,
+  selectionStart: Date,
+  bookings: readonly BookingInterval[],
+): boolean {
+  return getConsecutiveEndTimes(selectionStart, bookings).some(
+    (end) => end.getTime() === slot.end.getTime(),
+  );
 }

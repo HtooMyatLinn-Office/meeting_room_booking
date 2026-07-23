@@ -5,6 +5,7 @@ import {
   assertPermission,
 } from '../../shared/auth/authorize';
 import { Permission } from '../../shared/auth/permissions';
+import { assertValidBookingDuration } from '../../shared/booking/bookingRules';
 import { bookingOverlapService } from '../../shared/services/bookingOverlap';
 import type { Booking } from './bookings.types';
 import { bookingsRepository } from './bookings.repository';
@@ -25,6 +26,7 @@ export const bookingsService = {
     };
 
     bookingOverlapService.assertValidInterval(candidate);
+    assertValidBookingDuration(actor.role, candidate);
 
     // Fast-fail before write when an obvious conflict already exists.
     const existingConflict = await bookingsRepository.findOverlapping(

@@ -10,14 +10,15 @@ export function TimeSlotList({ slots, onSelect }: TimeSlotListProps) {
     <div className="slot-scroll" role="listbox" aria-label="Available time slots">
       {slots.map((slot) => {
         const isBooked = slot.status === 'booked';
-        const isDisabled = slot.status === 'disabled';
+        const isUnavailable = slot.status === 'unavailable';
+        const isSelected = slot.status === 'selected' || slot.status === 'error';
         return (
           <button
             key={slot.id}
             type="button"
             role="option"
-            aria-selected={slot.status === 'selected'}
-            disabled={isBooked || isDisabled}
+            aria-selected={isSelected}
+            disabled={isBooked || isUnavailable}
             className={`time-slot time-slot--${slot.status}`}
             onClick={() => onSelect(slot)}
           >

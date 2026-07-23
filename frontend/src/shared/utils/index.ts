@@ -7,7 +7,6 @@
 
 const SLOT_MS = 30 * 60 * 1000;
 export const BOOKING_SLOT_MINUTES = 30;
-export const MAX_BOOKING_DURATION_MS = 3 * 60 * 60 * 1000;
 
 /** Format an ISO datetime in the user's local timezone. */
 export function formatDateTime(iso: string): string {

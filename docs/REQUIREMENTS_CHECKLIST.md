@@ -26,6 +26,7 @@ Legend: Done | Fixed in this review | N/A (out of scope for local app)
 | ----------- | ------ | ----- |
 | startTime before endTime | Done | Zod + schema + overlap service |
 | No overlapping bookings | Done | Half-open intervals; create uses a transaction |
+| Role-based max duration (3h user/owner; unlimited admin) | Done | `bookingRules` + slot UI |
 | Identical / partial / contained overlaps | Done | `bookingOverlapService` |
 | Back-to-back allowed | Done | `[start, end)` — end exclusive |
 | Consistent time handling | Done | UTC ISO with required offset/`Z` |

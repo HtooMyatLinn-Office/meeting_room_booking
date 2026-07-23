@@ -5,6 +5,7 @@ interface BookingSummaryCardProps {
   durationLabel: string;
   status: string;
   ready: boolean;
+  invalid?: boolean;
 }
 
 export function BookingSummaryCard({
@@ -14,12 +15,25 @@ export function BookingSummaryCard({
   durationLabel,
   status,
   ready,
+  invalid = false,
 }: BookingSummaryCardProps) {
+  const className = [
+    'booking-summary',
+    ready ? 'booking-summary--ready' : '',
+    invalid ? 'booking-summary--error' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <article className={`booking-summary ${ready ? 'booking-summary--ready' : ''}`}>
+    <article className={className}>
       <header className="booking-summary__header">
         <h3>Booking summary</h3>
-        <span className={`booking-summary__badge ${ready ? 'is-ready' : ''}`}>{status}</span>
+        <span
+          className={`booking-summary__badge ${ready ? 'is-ready' : ''} ${invalid ? 'is-error' : ''}`}
+        >
+          {status}
+        </span>
       </header>
       <dl className="booking-summary__grid">
         <div>
