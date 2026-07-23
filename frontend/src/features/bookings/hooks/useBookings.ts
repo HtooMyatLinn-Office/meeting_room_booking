@@ -4,16 +4,24 @@ import { bookingsApi, type CreateBookingInput } from '../api/bookingsApi';
 import { useAsync } from '@/shared/hooks/useAsync';
 import { getErrorMessage } from '@/shared/api/errors';
 import { useNotification } from '@/shared/notifications/NotificationContext';
+import { useAuth } from '@/features/auth/context/AuthContext';
+import { canDeleteAnyBooking } from '@/shared/auth/permissions';
 
 export function useBookings() {
+  const { user } = useAuth();
   const { notifySuccess, notifyError } = useNotification();
   const bookingsQuery = useAsync(() => bookingsApi.list(), []);
-  const usersQuery = useAsync(() => authApi.listUsers(), []);
+
+  const needsCreatorNames = Boolean(user && canDeleteAnyBooking(user.role));
+  const usersQuery = useAsync(
+    () => (needsCreatorNames ? authApi.listUsers() : Promise.resolve([])),
+    [needsCreatorNames],
+  );
 
   const userNameById = useMemo(() => {
     const map = new Map<string, string>();
-    for (const user of usersQuery.data ?? []) {
-      map.set(user.id, user.name);
+    for (const entry of usersQuery.data ?? []) {
+      map.set(entry.id, entry.name);
     }
     return map;
   }, [usersQuery.data]);
@@ -51,7 +59,7 @@ export function useBookings() {
   return {
     bookings: bookingsQuery.data ?? [],
     userNameById,
-    isLoading: bookingsQuery.isLoading || usersQuery.isLoading,
+    isLoading: bookingsQuery.isLoading || (needsCreatorNames && usersQuery.isLoading),
     error: bookingsQuery.error ?? usersQuery.error,
     clearError: () => {
       bookingsQuery.clearError();

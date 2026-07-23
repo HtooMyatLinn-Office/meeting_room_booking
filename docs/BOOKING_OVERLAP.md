@@ -12,13 +12,14 @@ Bookings are treated as **half-open intervals** in UTC:
 - `endTime` is exclusive for overlap purposes
 - All comparisons use epoch milliseconds (`Date#getTime()`), so local timezone never affects results
 
-## Validity rule
+## Validity rules
 
 ```
 startTime < endTime
+duration ≤ 3 hours
 ```
 
-Enforced in Zod validation, Mongoose schema, and `bookingOverlapService.assertValidInterval`.
+Enforced in Zod validation (`bookings.validation.ts`), Mongoose schema, and `bookingOverlapService.assertValidInterval`. The UI mirrors the same half-open overlap rules and max duration for immediate feedback.
 
 ## Overlap predicate
 

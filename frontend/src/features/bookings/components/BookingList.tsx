@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { formatDateTime } from '@/shared/utils';
-import { canDeleteBooking } from '@/shared/auth/permissions';
+import { formatDate, formatTime, formatDuration } from '@/shared/utils';
+import { canDeleteAnyBooking, canDeleteBooking } from '@/shared/auth/permissions';
 import { EmptyState } from '@/shared/components/EmptyState';
 import type { Booking, User } from '@/shared/types';
 
@@ -11,7 +11,11 @@ interface BookingListProps {
   onDelete: (id: string) => Promise<unknown>;
 }
 
-/** Presentational list — delete logic/toasts live in useBookings. */
+/**
+ * Booking list.
+ * Regular users see date/time/status only (creator identity is private).
+ * Owner/Admin may see who created the booking.
+ */
 export function BookingList({
   bookings,
   currentUser,
@@ -19,15 +23,20 @@ export function BookingList({
   onDelete,
 }: BookingListProps) {
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const showCreator = canDeleteAnyBooking(currentUser.role);
 
   if (bookings.length === 0) {
     return (
       <EmptyState
         title="No bookings yet"
-        description="Create the first reservation for the meeting room."
+        description="Reserve a slot above to get started."
       />
     );
   }
+
+  const sorted = [...bookings].sort(
+    (a, b) => Date.parse(a.startTime) - Date.parse(b.startTime),
+  );
 
   async function handleDelete(id: string) {
     if (!window.confirm('Delete this booking? This cannot be undone.')) {
@@ -37,57 +46,62 @@ export function BookingList({
     try {
       await onDelete(id);
     } catch {
-      // Error toast handled by useBookings
+      // toast from hook
     } finally {
       setPendingId(null);
     }
   }
 
   return (
-    <div className="table-wrap">
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th>Start (UTC)</th>
-            <th>End (UTC)</th>
-            <th>Booked by</th>
-            <th>Created (UTC)</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {bookings.map((booking) => {
-            const canDelete = canDeleteBooking(currentUser, booking.userId);
-            return (
-              <tr key={booking.id}>
-                <td>{formatDateTime(booking.startTime)}</td>
-                <td>{formatDateTime(booking.endTime)}</td>
-                <td>
-                  {userNameById.get(booking.userId) ?? booking.userId}
-                  {booking.userId === currentUser.id ? (
-                    <span className="chip">you</span>
-                  ) : null}
-                </td>
-                <td>{formatDateTime(booking.createdAt)}</td>
-                <td className="data-table__actions">
-                  {canDelete ? (
-                    <button
-                      type="button"
-                      className="button-danger"
-                      disabled={pendingId === booking.id}
-                      onClick={() => void handleDelete(booking.id)}
-                    >
-                      {pendingId === booking.id ? 'Deleting…' : 'Delete'}
-                    </button>
-                  ) : (
-                    <span className="muted">—</span>
-                  )}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+    <div className="booking-list">
+      {sorted.map((booking) => {
+        const canDelete = canDeleteBooking(currentUser, booking.userId);
+        const isMine = booking.userId === currentUser.id;
+        const now = Date.now();
+        const start = Date.parse(booking.startTime);
+        const end = Date.parse(booking.endTime);
+        const status =
+          end <= now ? 'Past' : start <= now && end > now ? 'In progress' : 'Upcoming';
+
+        return (
+          <article key={booking.id} className="booking-card">
+            <div className="booking-card__main">
+              <p className="booking-card__date">{formatDate(booking.startTime)}</p>
+              <p className="booking-card__time">
+                {formatTime(booking.startTime)} – {formatTime(booking.endTime)}
+                <span className="booking-card__duration">
+                  {formatDuration(booking.startTime, booking.endTime)}
+                </span>
+              </p>
+              <div className="booking-card__meta">
+                <span className={`status-pill status-pill--${status.toLowerCase().replace(' ', '-')}`}>
+                  {status}
+                </span>
+                {showCreator ? (
+                  <>
+                    {isMine ? <span className="chip">you</span> : null}
+                    <span className="muted">
+                      {userNameById.get(booking.userId) ?? 'Unknown user'}
+                    </span>
+                  </>
+                ) : null}
+              </div>
+            </div>
+            <div className="booking-card__actions">
+              {canDelete ? (
+                <button
+                  type="button"
+                  className="button-danger"
+                  disabled={pendingId === booking.id}
+                  onClick={() => void handleDelete(booking.id)}
+                >
+                  {pendingId === booking.id ? 'Deleting…' : 'Delete'}
+                </button>
+              ) : null}
+            </div>
+          </article>
+        );
+      })}
     </div>
   );
 }
