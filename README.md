@@ -278,13 +278,51 @@ Overlap algorithm details: `docs/BOOKING_OVERLAP.md`.
 
 ## Deployment
 
+### Render (recommended for this repo)
+
+The repo includes `.npmrc` (installs devDependencies on Render), `.node-version` (Node 20), and optional `render.yaml`.
+
+**1. MongoDB Atlas** — create a free cluster and copy `MONGODB_URI`.
+
+**2. Backend Web Service**
+
+| Setting | Value |
+| ------- | ----- |
+| Root Directory | *(empty — repo root)* |
+| Build Command | `npm install && npm run build -w backend` |
+| Start Command | `npm run start -w backend` |
+| Health Check Path | `/health` |
+
+Environment variables:
+
+| Key | Example |
+| --- | ------- |
+| `NODE_ENV` | `production` |
+| `MONGODB_URI` | `mongodb+srv://...` |
+| `CORS_ORIGIN` | `https://your-frontend.onrender.com` |
+
+**3. Frontend Static Site**
+
+| Setting | Value |
+| ------- | ----- |
+| Build Command | `npm install && npm run build -w frontend` |
+| Publish Directory | `frontend/dist` |
+
+| Key | Example |
+| --- | ------- |
+| `VITE_API_BASE_URL` | `https://your-api.onrender.com/api/v1` |
+
+**Important:** Do **not** use `npm run build` on the backend service — that builds both workspaces. Use `-w backend` or `-w frontend` per service.
+
+**If build fails with missing `vite`, `@types/node`, or `typescript`:** push the latest code (includes `.npmrc`) and redeploy. Render skips devDependencies by default when `NODE_ENV=production`; `.npmrc` sets `production=false` so compile tools are installed.
+
 Suggested free hosting split:
 
 | App | Examples | Notes |
 | --- | -------- | ----- |
 | API | Render, Railway | Set `MONGODB_URI`, `CORS_ORIGIN`, `NODE_ENV=production` |
 | Database | MongoDB Atlas | Free tier URI into `MONGODB_URI` |
-| Frontend | Vercel, Netlify | Build `frontend`; set `VITE_API_BASE_URL` to the public API URL (e.g. `https://api.example.com/api/v1`) |
+| Frontend | Render Static, Vercel, Netlify | Set `VITE_API_BASE_URL` to the public API URL |
 
 **Build**
 
