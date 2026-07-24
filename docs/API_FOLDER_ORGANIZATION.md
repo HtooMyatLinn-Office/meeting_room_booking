@@ -1,5 +1,7 @@
 # API Folder Organization
 
+**HTTP API reference (endpoints, request/response shapes):** [`API.md`](./API.md)
+
 ```
 backend/
 ├── package.json

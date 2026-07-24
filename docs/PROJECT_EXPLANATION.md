@@ -307,6 +307,7 @@ Environment variables: `MONGODB_URI`, `CORS_ORIGIN`, `VITE_API_BASE_URL`.
 | Document | Purpose |
 | -------- | ------- |
 | [`projet_description/PROJECT_DESCRIPTION.md`](../projet_description/PROJECT_DESCRIPTION.md) | Original assignment brief |
+| [`docs/API.md`](./API.md) | HTTP API reference (endpoints, payloads, errors) |
 | [`REQUIREMENTS_CHECKLIST.md`](./REQUIREMENTS_CHECKLIST.md) | Requirement-by-requirement status |
 | [`PERMISSIONS.md`](./PERMISSIONS.md) | Permission matrix and middleware |
 | [`BOOKING_OVERLAP.md`](./BOOKING_OVERLAP.md) | Overlap algorithm and time rules |

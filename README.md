@@ -4,7 +4,7 @@ A full-stack web application for managing reservations of a **single meeting roo
 
 Built as a production-minded take-home: Clean Architecture on the API, feature-based React UI, MongoDB persistence, and server-enforced permissions.
 
-**Assignment brief:** [`projet_description/PROJECT_DESCRIPTION.md`](./projet_description/PROJECT_DESCRIPTION.md) · **Project explanation:** [`docs/PROJECT_EXPLANATION.md`](./docs/PROJECT_EXPLANATION.md) · **Requirements checklist:** [`docs/REQUIREMENTS_CHECKLIST.md`](./docs/REQUIREMENTS_CHECKLIST.md)
+**Assignment brief:** [`projet_description/PROJECT_DESCRIPTION.md`](./projet_description/PROJECT_DESCRIPTION.md) · **Project explanation:** [`docs/PROJECT_EXPLANATION.md`](./docs/PROJECT_EXPLANATION.md) · **API reference:** [`docs/API.md`](./docs/API.md) · **Requirements checklist:** [`docs/REQUIREMENTS_CHECKLIST.md`](./docs/REQUIREMENTS_CHECKLIST.md)
 
 ---
 
@@ -189,6 +189,8 @@ Open http://localhost:5173 → select an account → continue.
 ---
 
 ## API list
+
+> **Full reference:** [`docs/API.md`](./docs/API.md) — endpoints, request/response shapes, error codes, curl examples.
 
 Base path: **`/api/v1`**
 
