@@ -163,6 +163,7 @@ This assignment is designed to be completed within **3 days**.
 
 This repository implements the brief above. For how this codebase maps to these requirements, see:
 
+- [`docs/PROJECT_EXPLANATION.md`](../docs/PROJECT_EXPLANATION.md) — project overview and specification alignment
 - [`docs/REQUIREMENTS_CHECKLIST.md`](../docs/REQUIREMENTS_CHECKLIST.md) — requirement-by-requirement status
 - [`README.md`](../README.md) — setup, API overview, deployment notes
 - [`docs/PERMISSIONS.md`](../docs/PERMISSIONS.md) — permission matrix

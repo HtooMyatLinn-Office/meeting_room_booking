@@ -70,7 +70,7 @@ Legend: Done | Fixed in this review | N/A (out of scope for local app)
 
 | Requirement | Status | Notes |
 | ----------- | ------ | ----- |
-| Deploy to free host | N/A (local) | Instructions in README; deploy when ready |
+| Deploy to free host | Documented | See README + PROJECT_EXPLANATION |
 | Access instructions | Done | README |
 
 ## Gaps fixed in final review
