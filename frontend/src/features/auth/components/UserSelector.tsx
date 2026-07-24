@@ -4,6 +4,7 @@ import { getErrorMessage } from '@/shared/api/errors';
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
 import { ErrorAlert } from '@/shared/components/ErrorAlert';
 import { RoleBadge } from '@/shared/components/RoleBadge';
+import { Button, FormField, FormStack } from '@/shared/ui';
 
 interface UserSelectorProps {
   onSelect: (userId: string) => Promise<void>;
@@ -46,42 +47,44 @@ export function UserSelector({ onSelect, disabled }: UserSelectorProps) {
   }
 
   return (
-    <form className="user-selector" onSubmit={(e) => void handleSubmit(e)}>
-      <ErrorAlert
-        message={error ?? loadError}
-        onDismiss={() => {
-          setError(null);
-          clearError();
-        }}
-      />
+    <FormStack>
+      <form className="ui-form user-selector" onSubmit={(e) => void handleSubmit(e)}>
+        <ErrorAlert
+          message={error ?? loadError}
+          onDismiss={() => {
+            setError(null);
+            clearError();
+          }}
+        />
 
-      <label htmlFor="account">
-        Select account
-        <select
-          id="account"
-          value={effectiveSelected}
-          disabled={disabled || submitting || list.length === 0}
-          onChange={(e) => setSelectedId(e.target.value)}
-        >
-          {list.length === 0 ? <option value="">No users available</option> : null}
-          {list.map((user) => (
-            <option key={user.id} value={user.id}>
-              {user.name} ({user.role})
-            </option>
-          ))}
-        </select>
-      </label>
+        <FormField label="Select account" htmlFor="account">
+          <select
+            id="account"
+            className="ui-select"
+            value={effectiveSelected}
+            disabled={disabled || submitting || list.length === 0}
+            onChange={(e) => setSelectedId(e.target.value)}
+          >
+            {list.length === 0 ? <option value="">No users available</option> : null}
+            {list.map((user) => (
+              <option key={user.id} value={user.id}>
+                {user.name} ({user.role})
+              </option>
+            ))}
+          </select>
+        </FormField>
 
-      {effectiveSelected ? (
-        <p className="user-selector__preview">
-          Selected role:{' '}
-          <RoleBadge role={list.find((u) => u.id === effectiveSelected)?.role ?? 'user'} />
-        </p>
-      ) : null}
+        {effectiveSelected ? (
+          <p className="user-selector__preview">
+            Selected role:{' '}
+            <RoleBadge role={list.find((u) => u.id === effectiveSelected)?.role ?? 'user'} />
+          </p>
+        ) : null}
 
-      <button type="submit" disabled={disabled || submitting || !effectiveSelected}>
-        {submitting ? 'Signing in…' : 'Continue as this user'}
-      </button>
-    </form>
+        <Button type="submit" fullWidth disabled={disabled || submitting || !effectiveSelected}>
+          {submitting ? 'Signing in…' : 'Continue as this user'}
+        </Button>
+      </form>
+    </FormStack>
   );
 }

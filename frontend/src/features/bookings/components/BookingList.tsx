@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { formatDate, formatTime, formatDuration } from '@/shared/utils';
 import { canDeleteAnyBooking, canDeleteBooking } from '@/shared/auth/permissions';
 import { EmptyState } from '@/shared/components/EmptyState';
+import { Button } from '@/shared/ui';
 import type { Booking, User } from '@/shared/types';
 
 interface BookingListProps {
@@ -89,14 +90,15 @@ export function BookingList({
             </div>
             <div className="booking-card__actions">
               {canDelete ? (
-                <button
+                <Button
                   type="button"
-                  className="button-danger"
+                  variant="danger"
+                  size="sm"
                   disabled={pendingId === booking.id}
                   onClick={() => void handleDelete(booking.id)}
                 >
                   {pendingId === booking.id ? 'Deleting…' : 'Delete'}
-                </button>
+                </Button>
               ) : null}
             </div>
           </article>

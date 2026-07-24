@@ -1,6 +1,7 @@
 import { formatDateTime } from '@/shared/utils';
 import { RoleBadge } from '@/shared/components/RoleBadge';
 import { EmptyState } from '@/shared/components/EmptyState';
+import { Card, StatCard } from '@/shared/ui';
 import type { SummaryReport } from '@/shared/types';
 
 interface UsageSummaryProps {
@@ -11,32 +12,30 @@ export function UsageSummary({ report }: UsageSummaryProps) {
   return (
     <div className="summary-stack">
       <div className="stat-grid">
-        <article className="stat-card">
-          <p className="stat-card__label">Total bookings</p>
-          <p className="stat-card__value">{report.totals.totalBookings}</p>
-        </article>
-        <article className="stat-card">
-          <p className="stat-card__label">Total users</p>
-          <p className="stat-card__value">{report.totals.totalUsers}</p>
-        </article>
-        <article className="stat-card stat-card--wide">
-          <p className="stat-card__label">Latest booking</p>
-          {report.latestBooking ? (
-            <div className="stat-card__detail">
-              <strong>{report.latestBooking.userName ?? 'Unknown user'}</strong>
+        <StatCard label="Total bookings" value={report.totals.totalBookings} accent="primary" />
+        <StatCard label="Total users" value={report.totals.totalUsers} />
+        <StatCard
+          wide
+          label="Latest booking"
+          value={
+            report.latestBooking
+              ? (report.latestBooking.userName ?? 'Unknown user')
+              : '—'
+          }
+          detail={
+            report.latestBooking ? (
               <span>
                 {formatDateTime(report.latestBooking.startTime)} →{' '}
                 {formatDateTime(report.latestBooking.endTime)}
               </span>
-            </div>
-          ) : (
-            <p className="muted">No bookings yet</p>
-          )}
-        </article>
+            ) : (
+              <span className="muted">No bookings yet</span>
+            )
+          }
+        />
       </div>
 
-      <section className="panel">
-        <h2>Bookings per user</h2>
+      <Card title="Bookings per user">
         <div className="table-wrap">
           <table className="data-table">
             <thead>
@@ -59,12 +58,11 @@ export function UsageSummary({ report }: UsageSummaryProps) {
             </tbody>
           </table>
         </div>
-      </section>
+      </Card>
 
-      <section className="panel">
-        <h2>Bookings grouped by user</h2>
+      <Card title="Bookings grouped by user">
         {report.bookingsGroupedByUser.every((g) => g.bookings.length === 0) ? (
-          <EmptyState title="No bookings to group" />
+          <EmptyState title="No bookings to group" description="Bookings will appear here once created." />
         ) : (
           <div className="group-list">
             {report.bookingsGroupedByUser.map((group) => (
@@ -91,7 +89,7 @@ export function UsageSummary({ report }: UsageSummaryProps) {
             ))}
           </div>
         )}
-      </section>
+      </Card>
     </div>
   );
 }

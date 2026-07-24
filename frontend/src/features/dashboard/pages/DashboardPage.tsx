@@ -1,8 +1,17 @@
-import { Link } from 'react-router-dom';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { canManageUsers, canViewSummary } from '@/shared/auth/permissions';
 import { RoleBadge } from '@/shared/components/RoleBadge';
 import { PageHeader } from '@/shared/components/PageHeader';
+import {
+  ButtonLink,
+  Card,
+  NavCard,
+  CalendarIcon,
+  ChartIcon,
+  UsersIcon,
+  DoorIcon,
+} from '@/shared/ui';
+import { getAccessItems } from '../utils/accessItems';
 
 export function DashboardPage() {
   const { user } = useAuth();
@@ -11,55 +20,72 @@ export function DashboardPage() {
     return null;
   }
 
+  const accessItems = getAccessItems(user.role);
+
   return (
-    <main className="page">
+    <main className="page page--dashboard">
       <PageHeader
-        title={`Welcome, ${user.name}`}
-        subtitle="Meeting room booking — permissions are enforced on the server."
+        title={`Welcome back, ${user.name}`}
+        subtitle="Manage meeting room reservations and review usage from your dashboard."
       />
 
-      <section className="panel identity-panel">
-        <p>
-          Signed in as <strong>{user.name}</strong>
-        </p>
-        <p>
-          Role: <RoleBadge role={user.role} />
-        </p>
-      </section>
+      <div className="dashboard-grid">
+        <Card variant="elevated" className="dashboard-identity">
+          <div className="dashboard-identity__row">
+            <span className="dashboard-identity__avatar" aria-hidden="true">
+              {user.name.charAt(0).toUpperCase()}
+            </span>
+            <div>
+              <p className="dashboard-identity__label">Signed in as</p>
+              <p className="dashboard-identity__name">{user.name}</p>
+              <RoleBadge role={user.role} />
+            </div>
+          </div>
+        </Card>
 
-      <section className="card-grid">
-        <Link className="nav-card" to="/bookings">
-          <h2>Bookings</h2>
-          <p className="muted">Create, view, and delete reservations.</p>
-        </Link>
+        <section className="dashboard-nav" aria-label="Quick navigation">
+          <NavCard
+            to="/bookings"
+            title="Bookings"
+            description="Create, view, and manage room reservations."
+            icon={<DoorIcon />}
+          />
+          {canViewSummary(user.role) ? (
+            <NavCard
+              to="/summary"
+              title="Summary"
+              description="Usage totals and bookings grouped by user."
+              icon={<ChartIcon />}
+            />
+          ) : null}
+          {canManageUsers(user.role) ? (
+            <NavCard
+              to="/users"
+              title="Users"
+              description="Create accounts and assign roles."
+              icon={<UsersIcon />}
+            />
+          ) : null}
+        </section>
 
-        {canViewSummary(user.role) ? (
-          <Link className="nav-card" to="/summary">
-            <h2>Summary</h2>
-            <p className="muted">Usage totals and bookings grouped by user.</p>
-          </Link>
-        ) : null}
-
-        {canManageUsers(user.role) ? (
-          <Link className="nav-card" to="/users">
-            <h2>Users</h2>
-            <p className="muted">Create users and change roles.</p>
-          </Link>
-        ) : null}
-      </section>
-
-      <section className="panel">
-        <h2>Your access</h2>
-        <ul className="access-list">
-          <li>Create and view bookings</li>
-          <li>
-            Delete{' '}
-            {user.role === 'user' ? 'your own bookings only' : 'any booking'}
-          </li>
-          {canViewSummary(user.role) ? <li>View owner/admin summary report</li> : null}
-          {canManageUsers(user.role) ? <li>Manage users and roles</li> : null}
-        </ul>
-      </section>
+        <Card title="Your access" variant="default" className="dashboard-access">
+          <ul className="access-list">
+            {accessItems.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <div className="dashboard-access__action">
+            <ButtonLink
+              to="/bookings"
+              size="lg"
+              fullWidth
+              icon={<CalendarIcon />}
+            >
+              Book Meeting Room
+            </ButtonLink>
+          </div>
+        </Card>
+      </div>
     </main>
   );
 }

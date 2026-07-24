@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { USER_ROLE_OPTIONS, isUserRole } from '@/shared/auth/permissions';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { RoleBadge } from '@/shared/components/RoleBadge';
+import { Button } from '@/shared/ui';
 import type { User, UserRole } from '@/shared/types';
 
 interface UserListProps {
@@ -69,6 +70,7 @@ export function UserList({ users, currentUserId, onChangeRole, onDelete }: UserL
                 </td>
                 <td>
                   <select
+                    className="ui-select ui-select--inline"
                     value={user.role}
                     disabled={busy}
                     onChange={(e) => {
@@ -85,15 +87,16 @@ export function UserList({ users, currentUserId, onChangeRole, onDelete }: UserL
                   </select>
                 </td>
                 <td className="data-table__actions">
-                  <button
+                  <Button
                     type="button"
-                    className="button-danger"
+                    variant="danger"
+                    size="sm"
                     disabled={busy || isSelf}
                     title={isSelf ? 'You cannot delete your own account' : 'Delete user'}
                     onClick={() => void handleDelete(user.id, user.name)}
                   >
                     {busy ? 'Working…' : 'Delete'}
-                  </button>
+                  </Button>
                 </td>
               </tr>
             );

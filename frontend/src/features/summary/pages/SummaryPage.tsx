@@ -3,6 +3,7 @@ import { UsageSummary } from '../components/UsageSummary';
 import { ErrorAlert } from '@/shared/components/ErrorAlert';
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
 import { PageHeader } from '@/shared/components/PageHeader';
+import { Button } from '@/shared/ui';
 
 export function SummaryPage() {
   const { report, error, isLoading, clearError, reload } = useSummary();
@@ -10,12 +11,12 @@ export function SummaryPage() {
   return (
     <main className="page page--wide">
       <PageHeader
-        title="Summary"
-        subtitle="Owner/Admin report — totals, per-user usage, and latest activity."
+        title="Usage summary"
+        subtitle="Totals, per-user activity, and grouped bookings for owner and admin roles."
         actions={
-          <button type="button" className="button-secondary" onClick={() => void reload()}>
+          <Button variant="secondary" size="sm" onClick={() => void reload()}>
             Refresh
-          </button>
+          </Button>
         }
       />
 

@@ -5,6 +5,7 @@ import { TimeSlotList } from './TimeSlotList';
 import { BookingSummaryCard } from './BookingSummaryCard';
 import { ErrorAlert } from '@/shared/components/ErrorAlert';
 import { getErrorMessage } from '@/shared/api/errors';
+import { Button } from '@/shared/ui';
 import type { Booking } from '@/shared/types';
 
 interface BookingReservationPanelProps {
@@ -67,14 +68,15 @@ export function BookingReservationPanel({ bookings, onSubmit }: BookingReservati
             ? endTimeHint
             : 'Select a start time, then a valid end time.'}
         </p>
-        <button
+        <Button
           type="button"
-          className="button-secondary"
+          variant="secondary"
+          size="sm"
           onClick={clearSelection}
           disabled={submitting || (!summary && phase === 'idle')}
         >
           Clear
-        </button>
+        </Button>
       </div>
 
       <div className="reservation-panel__body">
@@ -111,14 +113,15 @@ export function BookingReservationPanel({ bookings, onSubmit }: BookingReservati
             onDismiss={() => setSubmitError(null)}
           />
 
-          <button
+          <Button
             type="button"
-            className="reservation-confirm"
+            fullWidth
+            size="lg"
             disabled={!canConfirm || submitting}
             onClick={() => void handleConfirm()}
           >
             {submitting ? 'Booking…' : 'Confirm booking'}
-          </button>
+          </Button>
         </div>
       </div>
     </section>

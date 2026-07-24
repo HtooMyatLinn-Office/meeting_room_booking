@@ -5,6 +5,7 @@ import { UserList } from '../components/UserList';
 import { ErrorAlert } from '@/shared/components/ErrorAlert';
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
 import { PageHeader } from '@/shared/components/PageHeader';
+import { Card } from '@/shared/ui';
 
 export function UsersPage() {
   const { user } = useAuth();
@@ -25,17 +26,15 @@ export function UsersPage() {
   return (
     <main className="page page--wide">
       <PageHeader
-        title="Users"
-        subtitle="Admin-only. Roles are loaded from the database on every request."
+        title="User management"
+        subtitle="Admin-only. Create accounts, assign roles, and remove users."
       />
 
-      <section className="panel">
-        <h2>Create user</h2>
+      <Card title="Create user" subtitle="New users can sign in and create bookings immediately.">
         <UserForm onSubmit={createUser} />
-      </section>
+      </Card>
 
-      <section className="panel">
-        <h2>All users</h2>
+      <Card title="All users">
         <ErrorAlert message={error} onDismiss={clearError} />
         {isLoading ? (
           <LoadingSpinner label="Loading users…" />
@@ -47,7 +46,7 @@ export function UsersPage() {
             onDelete={deleteUser}
           />
         )}
-      </section>
+      </Card>
     </main>
   );
 }

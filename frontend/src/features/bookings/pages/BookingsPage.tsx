@@ -5,6 +5,7 @@ import { BookingList } from '../components/BookingList';
 import { ErrorAlert } from '@/shared/components/ErrorAlert';
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
 import { PageHeader } from '@/shared/components/PageHeader';
+import { Card } from '@/shared/ui';
 
 export function BookingsPage() {
   const { user } = useAuth();
@@ -26,7 +27,7 @@ export function BookingsPage() {
     <main className="page page--wide page--booking">
       <PageHeader
         title="Reserve the room"
-        subtitle="Pick a date, then choose consecutive 30-minute slots. Times show in your local timezone."
+        subtitle="Pick a date, choose consecutive 30-minute slots, and confirm. Times display in your local timezone."
       />
 
       {isLoading ? (
@@ -35,8 +36,7 @@ export function BookingsPage() {
         <>
           <BookingReservationPanel bookings={bookings} onSubmit={createBooking} />
 
-          <section className="panel panel--booking-list">
-            <h2>Schedule</h2>
+          <Card title="Schedule" variant="elevated" className="panel--booking-list">
             <ErrorAlert message={error} onDismiss={clearError} />
             <BookingList
               bookings={bookings}
@@ -44,7 +44,7 @@ export function BookingsPage() {
               userNameById={userNameById}
               onDelete={deleteBooking}
             />
-          </section>
+          </Card>
         </>
       )}
     </main>

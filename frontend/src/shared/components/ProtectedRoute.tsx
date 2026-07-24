@@ -1,7 +1,8 @@
-import { Link, Navigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { LoadingSpinner } from './LoadingSpinner';
 import { PageHeader } from './PageHeader';
+import { Card, ButtonLink } from '@/shared/ui';
 import type { UserRole } from '@/shared/types';
 import type { ReactNode } from 'react';
 
@@ -30,7 +31,7 @@ export function ProtectedRoute({ children, roles }: ProtectedRouteProps) {
     return (
       <main className="page">
         <PageHeader title="Access denied" subtitle="Your role cannot open this page." />
-        <section className="panel">
+        <Card title="Access denied">
           <p>
             Signed in as <strong>{user.name}</strong> with role <strong>{user.role}</strong>.
           </p>
@@ -38,10 +39,10 @@ export function ProtectedRoute({ children, roles }: ProtectedRouteProps) {
             Permissions are enforced on the server. If you need this area, switch to an account
             with the right role.
           </p>
-          <p>
-            <Link to="/">Back to dashboard</Link>
-          </p>
-        </section>
+          <ButtonLink to="/" variant="secondary" size="sm">
+            Back to dashboard
+          </ButtonLink>
+        </Card>
       </main>
     );
   }
